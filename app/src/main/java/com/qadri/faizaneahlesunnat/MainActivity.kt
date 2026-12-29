@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.speech.tts.TextToSpeech
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -25,12 +26,15 @@ import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import java.util.Locale
 
-class MainActivity : AppCompatActivity(), SensorEventListener {
+class MainActivity : AppCompatActivity(), SensorEventListener, TextToSpeech.OnInitListener {
 
     private lateinit var webView: WebView
     private var sensorManager: SensorManager? = null
     private var compassSensor: Sensor? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
 
     private val audioPickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -46,6 +50,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         super.onCreate(savedInstanceState)
 
         requestAppPermissions()
+        tts = TextToSpeech(this, this)
 
         webView = WebView(this)
         setContentView(webView)
@@ -73,6 +78,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         compassSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            tts?.language = Locale("hi", "IN")
+            tts?.setSpeechRate(0.85f)
+            ttsReady = true
+        }
     }
 
     private fun requestAppPermissions() {
@@ -103,6 +116,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         sensorManager?.unregisterListener(this)
     }
 
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_ROTATION_VECTOR) {
             val rotationMatrix = FloatArray(9)
@@ -120,14 +139,27 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
+        webView.evaluateJavascript("window.handleAndroidBack && window.handleAndroidBack()") { result ->
+            if (result != "true") {
+                runOnUiThread {
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        super.onBackPressed()
+                    }
+                }
+            }
         }
     }
 
     inner class AndroidBridge(private val context: Context) {
+        @JavascriptInterface
+        fun speak(text: String) {
+            if (ttsReady) {
+                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qaida_tts")
+            }
+        }
+
         @JavascriptInterface
         fun vibrate(ms: Long) {
             val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
