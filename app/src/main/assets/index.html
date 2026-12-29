@@ -6,73 +6,122 @@
   <title>Faizan-e-Ahle Sunnat</title>
   <style>
     :root {
-      --bg: #041f15;
-      --card: #083324;
+      --bg: #031710;
+      --bg2: #06281c;
+      --card: rgba(10, 48, 34, 0.78);
       --gold: #d4af37;
-      --gold-light: #f3d778;
+      --gold-light: #f6df8c;
       --text: #f4f7f5;
-      --muted: #a6c4b8;
-      --border: rgba(212, 175, 55, 0.35);
+      --muted: #9ec0b2;
+      --border: rgba(212, 175, 55, 0.32);
+      --glow: rgba(212, 175, 55, 0.25);
     }
     body.theme-dark {
-      --bg: #000000;
-      --card: #121212;
-      --gold: #e0b84c;
+      --bg: #050505;
+      --bg2: #111111;
+      --card: rgba(22, 22, 22, 0.88);
+      --gold: #e5bd4b;
+      --gold-light: #fae08c;
       --text: #ffffff;
       --muted: #9e9e9e;
-      --border: rgba(224, 184, 76, 0.3);
+      --border: rgba(229, 189, 75, 0.28);
+      --glow: rgba(229, 189, 75, 0.2);
     }
     body.theme-light {
-      --bg: #f6f3ea;
-      --card: #ffffff;
-      --gold: #9a7415;
-      --text: #14261c;
-      --muted: #546b5e;
-      --border: rgba(154, 116, 21, 0.3);
+      --bg: #f5f1e6;
+      --bg2: #ebe4d1;
+      --card: rgba(255, 255, 255, 0.92);
+      --gold: #9a7210;
+      --gold-light: #7a5808;
+      --text: #102419;
+      --muted: #52695c;
+      --border: rgba(154, 114, 16, 0.3);
+      --glow: rgba(154, 114, 16, 0.15);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at top, var(--bg2), var(--bg) 70%);
       color: var(--text);
-      padding-bottom: 78px;
+      padding-bottom: 88px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
+
+    /* Header */
     header {
-      background: linear-gradient(135deg, #062b1e, #0c4732);
+      background: linear-gradient(135deg, rgba(6, 43, 30, 0.96), rgba(11, 66, 46, 0.94));
+      backdrop-filter: blur(10px);
       border-bottom: 1.5px solid var(--gold);
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 30;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.35);
     }
-    .brand h1 { font-size: 18px; color: var(--gold-light); letter-spacing: 0.4px; }
+    .brand h1 { font-size: 17px; color: var(--gold-light); letter-spacing: 0.4px; }
     .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .trial-badge {
-      background: rgba(212, 175, 55, 0.18);
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .lang-select {
+      background: rgba(212, 175, 55, 0.16);
       border: 1px solid var(--gold);
       color: var(--gold-light);
       font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 20px;
+      padding: 5px 8px;
+      border-radius: 16px;
       font-weight: 600;
+      outline: none;
     }
+    .lang-select option { background: #06281c; color: #fff; }
+
+    /* Container & Animations */
     .container { padding: 14px; }
-    .screen { display: none; }
+    .screen { display: none; animation: fadeSlideUp 0.35s ease; }
     .screen.active { display: block; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px var(--glow); }
+      50% { box-shadow: 0 0 26px var(--glow); }
+    }
+
+    /* Cards */
     .card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     }
+    .hero-card {
+      background: linear-gradient(135deg, rgba(12, 74, 52, 0.9), rgba(5, 34, 24, 0.95));
+      border: 1.5px solid var(--gold);
+      animation: pulseGlow 3.5s infinite;
+      text-align: center;
+    }
+    .hero-card .bismillah { font-size: 18px; color: var(--gold-light); margin-bottom: 6px; }
+    .hero-card .next-label { font-size: 12px; color: var(--muted); }
+    .hero-card .next-time { font-size: 26px; font-weight: 800; color: var(--gold-light); margin: 4px 0; }
+    .trial-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
     .card-title {
       font-size: 15px;
-      color: var(--gold);
+      color: var(--gold-light);
       font-weight: 700;
       margin-bottom: 10px;
       display: flex;
@@ -83,98 +132,267 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      font-size: 14px;
-    }
-    .namaz-row:last-child { border-bottom: none; }
-    .btn {
-      background: linear-gradient(135deg, #c59d28, #e6c665);
-      color: #051f15;
-      border: none;
-      padding: 10px 14px;
+      padding: 10px 8px;
       border-radius: 10px;
+      margin-bottom: 4px;
+      background: rgba(255,255,255,0.03);
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+    .namaz-row:active { transform: scale(0.98); }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #c79e28, #f0d273);
+      color: #041d14;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 12px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
       width: 100%;
       margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 12px rgba(212,175,55,0.25);
     }
+    .btn:active { transform: scale(0.96); }
     .btn-outline {
       background: transparent;
-      color: var(--gold);
+      color: var(--gold-light);
       border: 1px solid var(--gold);
+      box-shadow: none;
     }
+
+    /* Deeni Modules Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .feature-box {
+      background: linear-gradient(145deg, rgba(212,175,55,0.12), rgba(212,175,55,0.04));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.2s;
+    }
+    .feature-box:active { transform: scale(0.94); border-color: var(--gold-light); }
+    .feature-icon { font-size: 26px; margin-bottom: 6px; display: block; }
+    .feature-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .feature-sub { font-size: 11px; color: var(--gold-light); margin-top: 2px; display: block; }
+
+    /* Qibla Compass */
     .compass-wrap {
-      width: 210px;
-      height: 210px;
-      margin: 16px auto;
+      width: 230px;
+      height: 230px;
+      margin: 18px auto;
       border-radius: 50%;
       border: 4px solid var(--gold);
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      background: radial-gradient(circle, rgba(212,175,55,0.12), transparent);
+      background: radial-gradient(circle, rgba(212,175,55,0.16), rgba(3,23,16,0.9));
+      box-shadow: 0 0 28px var(--glow);
     }
+    .dir-label { position: absolute; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .dir-n { top: 8px; color: #ff6b6b; }
+    .dir-s { bottom: 8px; }
+    .dir-e { right: 10px; }
+    .dir-w { left: 10px; }
     .compass-needle {
-      width: 6px;
-      height: 150px;
-      background: linear-gradient(to bottom, #ff4d4d 50%, var(--gold) 50%);
-      border-radius: 4px;
-      transition: transform 0.15s linear;
-    }
-    .tasbih-circle {
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      border: 4px solid var(--gold);
-      margin: 16px auto;
+      width: 10px;
+      height: 165px;
+      position: relative;
+      transition: transform 0.12s linear;
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+    .needle-top {
+      width: 0; height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 80px solid #ff4d4d;
+    }
+    .needle-bottom {
+      width: 0; height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 75px solid var(--gold);
+    }
+    .kaaba-dot {
+      position: absolute;
+      width: 26px; height: 26px;
+      background: #111;
+      border: 2px solid var(--gold-light);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    /* Animated Tasbih */
+    .tasbih-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 18px auto;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(212,175,55,0.2), rgba(4,31,21,0.8));
+      cursor: pointer;
       user-select: none;
+    }
+    .tasbih-wrap:active { transform: scale(0.95); transition: transform 0.1s; }
+    .tasbih-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .tasbih-bg-ring { fill: none; stroke: rgba(212,175,55,0.18); stroke-width: 10; }
+    .tasbih-progress {
+      fill: none;
+      stroke: var(--gold-light);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 565;
+      stroke-dashoffset: 565;
+      transition: stroke-dashoffset 0.25s ease;
+    }
+    .tasbih-inner { text-align: center; z-index: 2; }
+    .tasbih-count { font-size: 52px; font-weight: 800; color: var(--gold-light); }
+    .tasbih-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+    /* AI Chat */
+    .chat-box {
+      height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: fadeSlideUp 0.25s ease;
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: rgba(212,175,55,0.14);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #c79e28, #e6c665);
+      color: #041d14;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+    .chip {
+      white-space: nowrap;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--gold-light);
       cursor: pointer;
     }
-    .tasbih-count { font-size: 46px; font-weight: 800; color: var(--gold-light); }
-    .tasbih-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .feature-box {
-      background: rgba(212,175,55,0.08);
+
+    /* Module Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .modal.open { display: flex; animation: fadeSlideUp 0.25s ease; }
+    .modal-sheet {
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg2);
+      border-top: 2px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: none; border: 1px solid var(--gold); color: var(--gold-light); padding: 4px 12px; border-radius: 10px; font-size: 12px; }
+    .qaida-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .qaida-tile {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 10px;
+      padding: 14px 6px;
       text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 26px;
+      color: var(--gold-light);
+      cursor: pointer;
     }
+    .qaida-tile small { display: block; font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .qaida-tile:active { transform: scale(0.9); background: rgba(212,175,55,0.25); }
+    .content-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border-top: 1.5px solid var(--gold);
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(6, 36, 25, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
       display: flex;
       justify-content: space-around;
       padding: 8px 4px;
-      z-index: 20;
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     .nav-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: all 0.2s;
     }
-    .nav-btn.active { color: var(--gold-light); font-weight: 700; }
+    .nav-btn.active {
+      color: var(--gold-light);
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.16);
+      transform: translateY(-2px);
+    }
     .nav-icon { font-size: 18px; }
   </style>
 </head>
@@ -182,77 +400,138 @@
 
   <header>
     <div class="brand">
-      <h1>Faizan-e-Ahle Sunnat</h1>
-      <p id="locationText">Location load ho rahi hai...</p>
+      <h1 data-i18n="appTitle">Faizan-e-Ahle Sunnat</h1>
+      <p id="locationText">Jodhpur / India</p>
     </div>
-    <div class="trial-badge" id="trialBadge">5-Day Trial</div>
+    <div class="header-right">
+      <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">हिंदी</option>
+        <option value="ur">اردو</option>
+        <option value="en">English</option>
+      </select>
+    </div>
   </header>
 
   <div class="container">
 
-    <!-- HOME / NAMAZ SCREEN -->
+    <!-- 1. HOME / NAMAZ SCREEN -->
     <section id="screen-home" class="screen active">
+      <div class="card hero-card">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div class="next-label" data-i18n="heroSub">Aaj ke Namaz Timings (Hanafi)</div>
+        <div class="next-time" id="todayDate">--</div>
+        <div class="trial-pill" id="trialBadge">5-Day Trial</div>
+      </div>
+
       <div class="card">
-        <div class="card-title">
-          <span>Aaj ke Namaz Timings (Hanafi)</span>
-          <span id="todayDate" style="font-size:11px;color:var(--muted);"></span>
-        </div>
-        <div id="namazList">
-          <div class="namaz-row"><span>Fajr</span><strong id="time-fajr">05:45 AM</strong></div>
-          <div class="namaz-row"><span>Dhuhr (Zohar)</span><strong id="time-dhuhr">12:35 PM</strong></div>
-          <div class="namaz-row"><span>Asr (Hanafi)</span><strong id="time-asr">04:15 PM</strong></div>
-          <div class="namaz-row"><span>Maghrib</span><strong id="time-maghrib">05:55 PM</strong></div>
-          <div class="namaz-row"><span>Isha</span><strong id="time-isha">07:20 PM</strong></div>
-        </div>
-        <button class="btn" onclick="pickCustomAzan()">Phone se Custom Azan Audio Lagayein</button>
+        <div class="card-title"><span data-i18n="namazTitle">Namaz Timings</span><span>🕌</span></div>
+        <div class="namaz-row"><span>Fajr</span><strong id="time-fajr">05:45 AM</strong></div>
+        <div class="namaz-row"><span>Dhuhr (Zohar)</span><strong id="time-dhuhr">12:35 PM</strong></div>
+        <div class="namaz-row"><span>Asr (Hanafi)</span><strong id="time-asr">04:15 PM</strong></div>
+        <div class="namaz-row"><span>Maghrib</span><strong id="time-maghrib">05:55 PM</strong></div>
+        <div class="namaz-row"><span>Isha</span><strong id="time-isha">07:20 PM</strong></div>
+        <button class="btn" onclick="pickCustomAzan()" data-i18n="azanBtn">Phone se Custom Azan Lagayein</button>
         <p id="selectedAudioText" style="font-size:11px;color:var(--muted);margin-top:6px;text-align:center;">Default Azan Active</p>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Deeni Modules (Phase 2 Ready)</span></div>
+        <div class="card-title"><span data-i18n="modulesTitle">Deeni Modules</span><span>✨</span></div>
         <div class="grid-2">
-          <div class="feature-box">Quran Pak<br><small style="color:var(--gold)">Indo-Pak</small></div>
-          <div class="feature-box">Madani Qaida<br><small style="color:var(--gold)">Tap-to-Speak</small></div>
-          <div class="feature-box">Hindi Naat<br><small style="color:var(--gold)">Hadaeq-e-Bakhshish</small></div>
-          <div class="feature-box">Masail & Waqiat<br><small style="color:var(--gold)">Ahle Sunnat</small></div>
+          <div class="feature-box" onclick="openModule('quran')">
+            <span class="feature-icon">📖</span>
+            <div class="feature-name" data-i18n="modQuran">Quran Pak</div>
+            <span class="feature-sub">Surah & Tarjuma</span>
+          </div>
+          <div class="feature-box" onclick="openModule('qaida')">
+            <span class="feature-icon">🔊</span>
+            <div class="feature-name" data-i18n="modQaida">Madani Qaida</div>
+            <span class="feature-sub">Tap-to-Speak</span>
+          </div>
+          <div class="feature-box" onclick="openModule('naat')">
+            <span class="feature-icon">🌙</span>
+            <div class="feature-name" data-i18n="modNaat">Hindi Naat</div>
+            <span class="feature-sub">Hadaeq-e-Bakhshish</span>
+          </div>
+          <div class="feature-box" onclick="openModule('masail')">
+            <span class="feature-icon">📚</span>
+            <div class="feature-name" data-i18n="modMasail">Masail & Waqiat</div>
+            <span class="feature-sub">Ahle Sunnat</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- QIBLA COMPASS SCREEN -->
+    <!-- 2. QIBLA COMPASS SCREEN -->
     <section id="screen-qibla" class="screen">
       <div class="card" style="text-align:center;">
-        <div class="card-title"><span>Real Qibla Compass</span><span id="qiblaDeg">0°</span></div>
-        <p style="font-size:12px;color:var(--muted);">Phone ko seedha rakhein aur laal teer ko Qibla ki taraf milayein.</p>
+        <div class="card-title"><span data-i18n="qiblaTitle">Real Qibla Compass</span><span id="qiblaDeg">0°</span></div>
+        <p style="font-size:12px;color:var(--muted);" data-i18n="qiblaHint">Phone ko seedha rakhein aur laal teer ko Qibla ki taraf milayein.</p>
         <div class="compass-wrap">
-          <div class="compass-needle" id="compassNeedle"></div>
+          <span class="dir-label dir-n">N</span>
+          <span class="dir-label dir-s">S</span>
+          <span class="dir-label dir-e">E</span>
+          <span class="dir-label dir-w">W</span>
+          <div class="compass-needle" id="compassNeedle">
+            <div class="needle-top"></div>
+            <div class="needle-bottom"></div>
+          </div>
+          <div class="kaaba-dot">🕋</div>
         </div>
-        <p id="qiblaStatus" style="font-size:13px;color:var(--gold-light);font-weight:600;">Kaaba Sharif Direction Ready</p>
+        <p id="qiblaStatus" style="font-size:13px;color:var(--gold-light);font-weight:700;">Kaaba Sharif Direction Ready</p>
       </div>
     </section>
 
-    <!-- TASBIH SCREEN -->
+    <!-- 3. TASBIH SCREEN -->
     <section id="screen-tasbih" class="screen">
       <div class="card" style="text-align:center;">
-        <div class="card-title"><span>Digital Tasbih</span><span id="tasbihTarget">Target: 33</span></div>
-        <select id="zikrSelect" onchange="resetTasbih()" style="width:100%;padding:8px;border-radius:8px;background:var(--bg);color:var(--text);border:1px solid var(--gold);">
-          <option value="SubhanAllah">SubhanAllah (33)</option>
-          <option value="Alhamdulillah">Alhamdulillah (33)</option>
-          <option value="Allahu Akbar">Allahu Akbar (34)</option>
-          <option value="Durood Sharif">Sallallahu Alaihi Wasallam (100)</option>
+        <div class="card-title"><span data-i18n="tasbihTitle">Digital Tasbih</span><span id="tasbihTarget">Target: 33</span></div>
+        <select id="zikrSelect" onchange="changeZikr()" style="width:100%;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--gold);">
+          <option value="33">SubhanAllah (33)</option>
+          <option value="33">Alhamdulillah (33)</option>
+          <option value="34">Allahu Akbar (34)</option>
+          <option value="100">Sallallahu Alaihi Wasallam (100)</option>
         </select>
-        <div class="tasbih-circle" onclick="tapTasbih()">
-          <div class="tasbih-count" id="tasbihCount">0</div>
-          <div class="tasbih-label">TAP KAREIN</div>
+
+        <div class="tasbih-wrap" onclick="tapTasbih()">
+          <svg class="tasbih-svg" viewBox="0 0 200 200">
+            <circle class="tasbih-bg-ring" cx="100" cy="100" r="90"></circle>
+            <circle class="tasbih-progress" id="tasbihProgress" cx="100" cy="100" r="90"></circle>
+          </svg>
+          <div class="tasbih-inner">
+            <div class="tasbih-count" id="tasbihCount">0</div>
+            <div class="tasbih-label" data-i18n="tapText">TAP KAREIN</div>
+          </div>
         </div>
-        <button class="btn btn-outline" onclick="resetTasbih()">Reset Counter</button>
+
+        <button class="btn btn-outline" onclick="resetTasbih()" data-i18n="resetBtn">Reset Counter</button>
       </div>
     </section>
 
-    <!-- SETTINGS & ABOUT SCREEN -->
+    <!-- 4. DEENI AI ASSISTANT SCREEN -->
+    <section id="screen-ai" class="screen">
+      <div class="card">
+        <div class="card-title"><span data-i18n="aiTitle">Faizan Deeni AI</span><span>✨</span></div>
+        <div class="chip-row">
+          <button class="chip" onclick="quickAsk('Wazu ke farz')">Wazu ke Farz</button>
+          <button class="chip" onclick="quickAsk('Ghusl ke farz')">Ghusl ke Farz</button>
+          <button class="chip" onclick="quickAsk('Namaz ki sharten')">Namaz ki Sharten</button>
+          <button class="chip" onclick="quickAsk('Durood ki fazilat')">Durood ki Fazilat</button>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg msg-ai">Assalamu Alaikum! Main <strong>Faizan Deeni AI</strong> hoon. Aap mujhse Wazu, Ghusl, Namaz, Roza, Dua ya Ahle Sunnat masail pooch sakte hain.</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="aiInput" class="chat-input" type="text" placeholder="Apna deeni sawal likhein..." />
+          <button class="btn" style="width:auto;margin-top:0;padding:10px 16px;" onclick="sendAI()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MORE / SETTINGS SCREEN -->
     <section id="screen-about" class="screen">
       <div class="card">
-        <div class="card-title"><span>Theme Badlein</span></div>
+        <div class="card-title"><span data-i18n="themeTitle">Theme Badlein</span><span>🎨</span></div>
         <div class="grid-2">
           <button class="btn" onclick="setTheme('royal')">Royal Emerald</button>
           <button class="btn btn-outline" onclick="setTheme('dark')">AMOLED Dark</button>
@@ -262,35 +541,35 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>About App & Developer</span></div>
+        <div class="card-title"><span data-i18n="aboutTitle">About App & Developer</span></div>
         <p style="font-size:13px;line-height:1.6;color:var(--text);">
-          <strong>Faizan-e-Ahle Sunnat</strong> ek mukammal Ahle Sunnat Islamic app aur Online Madrasa hai — jismein Namaz Timings, Qibla, Quran Pak, Interactive Madani Qaida, Live Imtehaan, Result Card, Masail aur Hindi Naat Library ek jagah maujood hain.
+          <strong>Faizan-e-Ahle Sunnat</strong> ek mukammal Ahle Sunnat Islamic app aur Online Madrasa hai — jismein Namaz Timings, Qibla, Quran Pak, Interactive Madani Qaida, Hindi Naat, Masail aur Deeni AI ek jagah maujood hain.
         </p>
         <hr style="border:0;border-top:1px solid var(--border);margin:10px 0;" />
-        <p style="font-size:13px;color:var(--gold-light);font-weight:700;">
-          Created & Developed By: Mohammad Madni Qadri
-        </p>
-        <p style="font-size:11px;color:var(--muted);margin-top:4px;">
-          Jodhpur, Rajasthan • Version 1.0 • Dua ki Darkhwast
-        </p>
+        <p style="font-size:13px;color:var(--gold-light);font-weight:700;">Created & Developed By: Mohammad Madni Qadri</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px;">Jodhpur, Rajasthan • Version 2.0 • Dua ki Darkhwast</p>
       </div>
     </section>
 
   </div>
 
+  <!-- MODULE POPUP MODAL -->
+  <div class="modal" id="moduleModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="color:var(--gold-light);">Module</h3>
+        <button class="close-btn" onclick="closeModule()">Band Karein ✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('home', this)">
-      <span class="nav-icon">🕌</span><span>Namaz</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('qibla', this)">
-      <span class="nav-icon">🧭</span><span>Qibla</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('tasbih', this)">
-      <span class="nav-icon">📿</span><span>Tasbih</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('about', this)">
-      <span class="nav-icon">⚙️</span><span>More</span>
-    </button>
+    <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🕌</span><span data-i18n="navNamaz">Namaz</span></button>
+    <button class="nav-btn" onclick="switchTab('qibla', this)"><span class="nav-icon">🧭</span><span data-i18n="navQibla">Qibla</span></button>
+    <button class="nav-btn" onclick="switchTab('tasbih', this)"><span class="nav-icon">📿</span><span data-i18n="navTasbih">Tasbih</span></button>
+    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="nav-icon">✨</span><span data-i18n="navAI">Deeni AI</span></button>
+    <button class="nav-btn" onclick="switchTab('about', this)"><span class="nav-icon">⚙️</span><span data-i18n="navMore">More</span></button>
   </nav>
 
   <script src="app.js"></script>
