@@ -1,389 +1,498 @@
-// Faizan-e-Ahle Sunnat - Version 2.0 (Animations, Multi-Language, Modules & Deeni AI)
+// Faizan-e-Ahle Sunnat - Final Complete Edition (Developed by Mohammad Madni Qadri)
 
 let tasbihCount = parseInt(localStorage.getItem("faizan_tasbih") || "0", 10);
+let lifetimeTasbih = parseInt(localStorage.getItem("faizan_lifetime") || "0", 10);
 let tasbihTarget = 33;
+let currentTab = "home";
+let allSurahsCache = [];
+let examTimerInterval = null;
+let currentExam = { name: "", subject: "", list: [], index: 0, score: 0, timeLeft: 300 };
 
-// 1. Multi-Language Dictionary
+const PARA_NAMES = [
+  "1. Alif Laam Meem (الٓمٓ)", "2. Sayaqool (سَيَقُولُ)", "3. Tilkal Rusul (تِلْكَ الرُّسُلُ)",
+  "4. Lan Tanaloo (لَنْ تَنَالُوا)", "5. Wal Mohsanat (وَالْمُحْصَنَاتُ)", "6. La Yuhibbullah (لَا يُحِبُّ اللَّهُ)",
+  "7. Wa Iza Samiu (وَإِذَا سَمِعُوا)", "8. Wa Lau Annana (وَلَوْ أَنَّنَا)", "9. Qalal Malao (قَالَ الْمَلَأُ)",
+  "10. Wa A'lamu (وَاعْلَمُوا)", "11. Yatazeroon (يَعْتَذِرُونَ)", "12. Wa Mamin Dabbah (وَمَا مِنْ دَابَّةٍ)",
+  "13. Wa Ma Ubarrio (وَمَا أُبَرِّئُ)", "14. Rubama (رُبَمَا)", "15. Subhanallazi (سُبْحَانَ الَّذِي)",
+  "16. Qal Alam (قَالَ أَلَمْ)", "17. Iqtaraba (اقْتَرَبَ)", "18. Qad Aflaha (قَدْ أَفْلَحَ)",
+  "19. Wa Qalallazina (وَقَالَ الَّذِينَ)", "20. A'man Khalaq (أَمَّنْ خَلَقَ)", "21. Utlu Ma Uhiya (اتْلُ مَا أُوحِيَ)",
+  "22. Wa Manyaqnut (وَمَنْ يَقْنُتْ)", "23. Wa Mali (وَمَا لِيَ)", "24. Faman Azlamu (فَمَنْ أَظْلَمُ)",
+  "25. Ilaihi Yuraddu (إِلَيْهِ يُرَدُّ)", "26. Haa Meem (حم)", "27. Qala Fama Khatbukum (قَالَ فَمَا خَطْبُكُمْ)",
+  "28. Qad Sami Allah (قَدْ سَمِعَ اللَّهُ)", "29. Tabarakallazi (تَبَارَكَ الَّذِي)", "30. Amma Yatasa'aloon (عَمَّ)"
+];
+
+// 1. MULTI-LANGUAGE
 const translations = {
-  hinglish: {
-    appTitle: "Faizan-e-Ahle Sunnat",
-    heroSub: "Aaj ke Namaz Timings (Hanafi)",
-    namazTitle: "Namaz Timings",
-    azanBtn: "Phone se Custom Azan Lagayein",
-    modulesTitle: "Deeni Modules",
-    modQuran: "Quran Pak",
-    modQaida: "Madani Qaida",
-    modNaat: "Hindi Naat",
-    modMasail: "Masail & Waqiat",
-    qiblaTitle: "Real Qibla Compass",
-    qiblaHint: "Phone ko seedha rakhein aur laal teer ko Qibla ki taraf milayein.",
-    tasbihTitle: "Digital Tasbih",
-    tapText: "TAP KAREIN",
-    resetBtn: "Reset Counter",
-    aiTitle: "Faizan Deeni AI",
-    themeTitle: "Theme Badlein",
-    aboutTitle: "About App & Developer",
-    navNamaz: "Namaz",
-    navQibla: "Qibla",
-    navTasbih: "Tasbih",
-    navAI: "Deeni AI",
-    navMore: "More"
-  },
-  hi: {
-    appTitle: "फ़ैज़ान-ए-अहले सुन्नत",
-    heroSub: "आज के नमाज़ का वक़्त (हनफ़ी)",
-    namazTitle: "नमाज़ का वक़्त",
-    azanBtn: "फ़ोन से कस्टम अज़ान लगाएं",
-    modulesTitle: "दीनी मॉड्यूल",
-    modQuran: "क़ुरआन पाक",
-    modQaida: "मदनी क़ायदा",
-    modNaat: "हिंदी नात",
-    modMasail: "मसाइल और वाक़ियात",
-    qiblaTitle: "क़िबला कंपास",
-    qiblaHint: "फ़ोन को सीधा रखें और लाल तीर को क़िबला की तरफ़ मिलाएं।",
-    tasbihTitle: "डिजिटल तस्बीह",
-    tapText: "टैप करें",
-    resetBtn: "रीसेट करें",
-    aiTitle: "फ़ैज़ान दीनी AI",
-    themeTitle: "थीम बदलें",
-    aboutTitle: "ऐप और डेवलपर के बारे में",
-    navNamaz: "नमाज़",
-    navQibla: "क़िबला",
-    navTasbih: "तस्बीह",
-    navAI: "दीनी AI",
-    navMore: "अन्य"
-  },
-  ur: {
-    appTitle: "فیضانِ اہلِ سنت",
-    heroSub: "آج کے اوقاتِ نماز (حنفی)",
-    namazTitle: "اوقاتِ نماز",
-    azanBtn: "فون سے اپنی اذان لگائیں",
-    modulesTitle: "دینی ماڈیولز",
-    modQuran: "قرآن پاک",
-    modQaida: "مدنی قاعدہ",
-    modNaat: "نعت شریف",
-    modMasail: "مسائل و واقعات",
-    qiblaTitle: "قبلہ نما",
-    qiblaHint: "فون کو سیدھا رکھیں اور سرخ تیر کو قبلہ کی طرف ملائیں۔",
-    tasbihTitle: "ڈیجیٹل تسبیح",
-    tapText: "ٹیپ کریں",
-    resetBtn: "ری سیٹ",
-    aiTitle: "فیضان دینی AI",
-    themeTitle: "تھیم تبدیل کریں",
-    aboutTitle: "ایپ اور ڈویلپر",
-    navNamaz: "نماز",
-    navQibla: "قبلہ",
-    navTasbih: "تسبیح",
-    navAI: "دینی AI",
-    navMore: "مزید"
-  },
-  en: {
-    appTitle: "Faizan-e-Ahle Sunnat",
-    heroSub: "Today's Prayer Timings (Hanafi)",
-    namazTitle: "Prayer Timings",
-    azanBtn: "Set Custom Azan Audio",
-    modulesTitle: "Islamic Modules",
-    modQuran: "Holy Quran",
-    modQaida: "Madani Qaida",
-    modNaat: "Naat Library",
-    modMasail: "Masail & Stories",
-    qiblaTitle: "Real Qibla Compass",
-    qiblaHint: "Hold your phone flat and align the red arrow towards Qibla.",
-    tasbihTitle: "Digital Tasbih",
-    tapText: "TAP HERE",
-    resetBtn: "Reset Counter",
-    aiTitle: "Faizan Islamic AI",
-    themeTitle: "Change Theme",
-    aboutTitle: "About App & Developer",
-    navNamaz: "Namaz",
-    navQibla: "Qibla",
-    navTasbih: "Tasbih",
-    navAI: "AI Guide",
-    navMore: "More"
-  }
+  hinglish: { appTitle: "Faizan-e-Ahle Sunnat", modulesTitle: "Mukammal Deeni Khazana", modQuran: "Quran Pak", modQaida: "Madani Qaida", modNaat: "Hadaeq-e-Bakhshish", modBooks: "Alahazrat Kitabein", modWazaif: "Wazaif & 99 Names", modMasail: "6 Kalime & Masail", namazTitle: "Namaz Timings", azanBtn: "Phone se Custom Azan Audio Lagayein", madrasaTitle: "Online Madrasa & Live Imtehaan", qiblaTitle: "Real Qibla Compass", qiblaHint: "Phone ko seedha rakhein aur laal teer ko upar milayein.", tasbihTitle: "Digital Tasbih", tapText: "YAHAN TAP KAREIN", aiTitle: "Faizan Deeni AI", navHome: "Home", navMadrasa: "Imtehaan", navQibla: "Qibla", navTasbih: "Tasbih", navAI: "Deeni AI" },
+  hi: { appTitle: "फ़ैज़ान-ए-अहले सुन्नत", modulesTitle: "मुकम्मल दीनी ख़ज़ाना", modQuran: "क़ुरआन पाक", modQaida: "मदनी क़ायदा", modNaat: "हदाएक़े बख़्शिश", modBooks: "आला हज़रत की किताबें", modWazaif: "वज़ाइफ़ व 99 नाम", modMasail: "6 कलिमे व मसाइल", namazTitle: "नमाज़ का वक़्त", azanBtn: "फ़ोन से कस्टम अज़ान लगाएं", madrasaTitle: "ऑनलाइन मदरसा व इम्तिहान", qiblaTitle: "क़िबला कंपास", qiblaHint: "फ़ोन को सीधा रखें और लाल तीर को ऊपर मिलाएं।", tasbihTitle: "डिजिटल तस्बीह", tapText: "यहाँ टैप करें", aiTitle: "फ़ैज़ान दीनी AI", navHome: "होम", navMadrasa: "इम्तिहान", navQibla: "क़िबला", navTasbih: "तस्बीह", navAI: "दीनी AI" },
+  ur: { appTitle: "فیضانِ اہلِ سنت", modulesTitle: "مکمل دینی خزانہ", modQuran: "قرآن پاک", modQaida: "مدنی قاعدہ", modNaat: "حدائقِ بخشش", modBooks: "اعلیٰ حضرت کی کتابیں", modWazaif: "وظائف و ۹۹ نام", modMasail: "۶ کلمے و مسائل", namazTitle: "اوقاتِ نماز", azanBtn: "فون سے اپنی اذان لگائیں", madrasaTitle: "آن لائن مدرسہ و امتحان", qiblaTitle: "قبلہ نما", qiblaHint: "فون کو سیدھا رکھیں اور سرخ تیر کو اوپر ملائیں۔", tasbihTitle: "ڈیجیٹل تسبیح", tapText: "یہاں ٹیپ کریں", aiTitle: "فیضان دینی AI", navHome: "ہوم", navMadrasa: "امتحان", navQibla: "قبلہ", navTasbih: "تسبیح", navAI: "دینی AI" },
+  en: { appTitle: "Faizan-e-Ahle Sunnat", modulesTitle: "Complete Islamic Hub", modQuran: "Holy Quran", modQaida: "Madani Qaida", modNaat: "Hadaeq-e-Bakhshish", modBooks: "Alahazrat Books", modWazaif: "Wazaif & 99 Names", modMasail: "6 Kalimas & Masail", namazTitle: "Prayer Timings", azanBtn: "Set Custom Azan Audio", madrasaTitle: "Online Madrasa & Exam", qiblaTitle: "Real Qibla Compass", qiblaHint: "Hold phone flat and align red arrow upwards.", tasbihTitle: "Digital Tasbih", tapText: "TAP HERE", aiTitle: "Faizan Islamic AI", navHome: "Home", navMadrasa: "Exam", navQibla: "Qibla", navTasbih: "Tasbih", navAI: "Deeni AI" }
 };
 
 function changeLanguage(lang) {
   const dict = translations[lang] || translations.hinglish;
   document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.innerText = dict[key];
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.innerText = dict[k];
   });
   localStorage.setItem("faizan_lang", lang);
 }
 
-// 2. Navigation Switcher
+// 2. NAVIGATION & ANDROID BACK BUTTON
 function switchTab(tabName, btn) {
+  currentTab = tabName;
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("screen-" + tabName).classList.add("active");
-  btn.classList.add("active");
+  if (btn) btn.classList.add("active");
+  window.scrollTo(0, 0);
 }
 
-// 3. Date & Trial Tracker
-function initTrialAndDate() {
-  const today = new Date();
-  document.getElementById("todayDate").innerText = today.toLocaleDateString("en-IN", {
-    day: "numeric", month: "short", year: "numeric"
-  });
+window.handleAndroidBack = function () {
+  if (document.getElementById("moduleModal").classList.contains("open")) { closeModule(); return true; }
+  if (currentTab !== "home") { switchTab("home", document.querySelector(".nav-btn")); return true; }
+  return false;
+};
 
-  let start = localStorage.getItem("faizan_trial_start");
-  if (!start) {
-    start = Date.now().toString();
-    localStorage.setItem("faizan_trial_start", start);
-  }
-  const daysPassed = Math.floor((Date.now() - parseInt(start, 10)) / (1000 * 60 * 60 * 24));
-  const daysLeft = Math.max(0, 5 - daysPassed);
-  document.getElementById("trialBadge").innerText =
-    daysLeft > 0 ? `Trial: ${daysLeft} Din Baqi` : "Subscription Required";
+// 3. CUSTOM + AUTO NAMAZ TIMINGS
+function openCustomNamazModal() {
+  document.getElementById("modalTitle").innerText = "Custom Namaz Timings Set Karein";
+  document.getElementById("modalBody").innerHTML = `
+    <div class="item-box">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Apni masjid ke hisab se waqt likh kar save karein:</p>
+      <label style="font-size:12px;">Fajr</label><input id="ed-fajr" class="input-box" value="${document.getElementById('time-fajr').innerText}">
+      <label style="font-size:12px;">Dhuhr (Zohar)</label><input id="ed-dhuhr" class="input-box" value="${document.getElementById('time-dhuhr').innerText}">
+      <label style="font-size:12px;">Asr (Hanafi)</label><input id="ed-asr" class="input-box" value="${document.getElementById('time-asr').innerText}">
+      <label style="font-size:12px;">Maghrib</label><input id="ed-maghrib" class="input-box" value="${document.getElementById('time-maghrib').innerText}">
+      <label style="font-size:12px;">Isha</label><input id="ed-isha" class="input-box" value="${document.getElementById('time-isha').innerText}">
+      <button class="btn" onclick="saveCustomNamaz()">Save Custom Timings</button>
+      <button class="btn btn-outline" onclick="resetAutoNamaz()">Wapas Auto / GPS Karein</button>
+    </div>`;
+  document.getElementById("moduleModal").classList.add("open");
 }
 
-// 4. Live GPS & Namaz Timings
+function saveCustomNamaz() {
+  const custom = {
+    Fajr: document.getElementById("ed-fajr").value.trim(),
+    Dhuhr: document.getElementById("ed-dhuhr").value.trim(),
+    Asr: document.getElementById("ed-asr").value.trim(),
+    Maghrib: document.getElementById("ed-maghrib").value.trim(),
+    Isha: document.getElementById("ed-isha").value.trim()
+  };
+  localStorage.setItem("faizan_custom_namaz", JSON.stringify(custom));
+  applyTimings({ data: { timings: custom } });
+  document.getElementById("locationText").innerText = "Custom Masjid Timings Active";
+  closeModule();
+}
+
+function resetAutoNamaz() { localStorage.removeItem("faizan_custom_namaz"); closeModule(); loadNamazTimings(); }
+
 function loadNamazTimings() {
-  const locText = document.getElementById("locationText");
+  const saved = localStorage.getItem("faizan_custom_namaz");
+  if (saved) {
+    applyTimings({ data: { timings: JSON.parse(saved) } });
+    document.getElementById("locationText").innerText = "Custom Masjid Timings Active";
+    return;
+  }
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       pos => {
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        locText.innerText = `GPS Active (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
-        fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=1&school=1`)
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.data && data.data.timings) {
-              const t = data.data.timings;
-              document.getElementById("time-fajr").innerText = t.Fajr;
-              document.getElementById("time-dhuhr").innerText = t.Dhuhr;
-              document.getElementById("time-asr").innerText = t.Asr;
-              document.getElementById("time-maghrib").innerText = t.Maghrib;
-              document.getElementById("time-isha").innerText = t.Isha;
-            }
-          })
-          .catch(() => { locText.innerText = "Jodhpur / India (Offline)"; });
+        document.getElementById("locationText").innerText = `Live GPS (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`;
+        fetch(`https://api.aladhan.com/v1/timings?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=1&school=1`)
+          .then(r => r.json()).then(applyTimings).catch(() => loadCityTimings("Jodhpur"));
       },
-      () => { locText.innerText = "Jodhpur / India (Default)"; }
+      () => loadCityTimings("Jodhpur")
     );
+  } else loadCityTimings("Jodhpur");
+}
+
+function loadCityTimings(city) {
+  localStorage.removeItem("faizan_custom_namaz");
+  if (city === "gps") { loadNamazTimings(); return; }
+  document.getElementById("locationText").innerText = `${city}, India`;
+  fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=India&method=1&school=1`)
+    .then(r => r.json()).then(applyTimings).catch(() => {});
+}
+
+function applyTimings(data) {
+  if (data && data.data && data.data.timings) {
+    const t = data.data.timings;
+    document.getElementById("time-fajr").innerText = t.Fajr;
+    document.getElementById("time-dhuhr").innerText = t.Dhuhr;
+    document.getElementById("time-asr").innerText = t.Asr;
+    document.getElementById("time-maghrib").innerText = t.Maghrib;
+    document.getElementById("time-isha").innerText = t.Isha;
   }
 }
 
-// 5. Qibla Compass
+// 4. THUMB-FRIENDLY TASBIH (25+ PRESETS + UNLIMITED CUSTOM)
+const TASBIH_PRESETS = [
+  "33|SubhanAllah (سبحان اللہ)", "33|Alhamdulillah (الحمد للہ)", "34|Allahu Akbar (اللہ اکبر)",
+  "100|Sallallahu Alaihi Wasallam (دُرود شریف)", "100|Astaghfirullah (استغفراللہ)",
+  "100|La ilaha illallah (لا الہ الا اللہ)", "100|SubhanAllahi wa Bihamdihi",
+  "100|SubhanAllahil Azeem", "100|La Hawla wa la Quwwata illa Billah",
+  "100|Ayat-e-Karima (لا الہ الا انت سبحانک)", "100|Ya Hayyu Ya Qayyum (یا حی یا قیوم)",
+  "100|HasbunAllahu wa Ni'mal Wakeel", "313|Ya Razzaqu (یا رزاق)",
+  "111|Ya Salamu (یا سلام)", "129|Ya Latifu (یا لطیف)", "100|Ya Wahhabu (یا وہاب)",
+  "70|Ya Fattahu (یا فتاح)", "100|Ya Rahmanu (یا رحمان)", "100|Ya Raheemu (یا رحیم)",
+  "100|Ya Ghaffaru (یا غفار)", "100|Ya Shafi (یا شافی)", "100|Ya Kafi (یا کافی)",
+  "100|Ya Hafeezu (یا حفیظ)", "100|Ya Mujeebu (یا مجیب)", "100|Ya Wadoodu (یا ودود)"
+];
+
+function initTasbihList() {
+  const customList = JSON.parse(localStorage.getItem("faizan_custom_tasbihs") || "[]");
+  const all = [...TASBIH_PRESETS, ...customList];
+  document.getElementById("zikrSelect").innerHTML = all.map(item => {
+    const p = item.split("|");
+    return `<option value="${item}">${p[1]} (${p[0]})</option>`;
+  }).join("");
+}
+
+function updateTasbihUI() {
+  document.getElementById("tasbihCount").innerText = tasbihCount;
+  document.getElementById("lifetimeTasbih").innerText = lifetimeTasbih;
+  document.getElementById("tasbihTarget").innerText = `Target: ${tasbihTarget}`;
+  document.getElementById("tasbihFill").style.width = Math.min((tasbihCount / tasbihTarget) * 100, 100) + "%";
+}
+
+function tapTasbih() {
+  tasbihCount++; lifetimeTasbih++;
+  localStorage.setItem("faizan_tasbih", tasbihCount);
+  localStorage.setItem("faizan_lifetime", lifetimeTasbih);
+  updateTasbihUI();
+  if (window.AndroidBridge && window.AndroidBridge.vibrate) {
+    window.AndroidBridge.vibrate(tasbihCount === tasbihTarget ? 140 : 28);
+  }
+}
+
+function changeZikr() {
+  const p = document.getElementById("zikrSelect").value.split("|");
+  tasbihTarget = parseInt(p[0], 10) || 33;
+  document.getElementById("activeZikrText").innerText = p[1];
+  resetTasbih();
+}
+
+function resetTasbih() { tasbihCount = 0; localStorage.setItem("faizan_tasbih", "0"); updateTasbihUI(); }
+
+function addCustomZikr() {
+  const name = prompt("Naya Zikr / Wazifa ka naam likhein:");
+  if (!name) return;
+  const target = parseInt(prompt("Target ginti likhein (jaise 33, 100, 313):") || "100", 10);
+  const entry = `${isNaN(target) ? 100 : target}|${name}`;
+  const list = JSON.parse(localStorage.getItem("faizan_custom_tasbihs") || "[]");
+  list.push(entry);
+  localStorage.setItem("faizan_custom_tasbihs", JSON.stringify(list));
+  initTasbihList();
+  document.getElementById("zikrSelect").value = entry;
+  changeZikr();
+}
+
+// 5. QIBLA COMPASS
 window.onCompassUpdate = function (degree) {
   const needle = document.getElementById("compassNeedle");
   const degEl = document.getElementById("qiblaDeg");
   const statusEl = document.getElementById("qiblaStatus");
   if (needle && degEl) {
-    const qiblaAngle = 268;
-    const rotate = qiblaAngle - degree;
+    const rotate = 268 - degree;
     needle.style.transform = `rotate(${rotate}deg)`;
     degEl.innerText = `${degree}°`;
     const diff = Math.abs(((rotate % 360) + 540) % 360 - 180);
-    if (diff > 170) {
-      statusEl.innerText = "✅ Qibla Sharif Bilkul Seedha Hai!";
-    } else {
-      statusEl.innerText = "Laal teer ko upar ki taraf milayein";
-    }
+    statusEl.innerText = diff > 170 ? "Qibla Sharif Bilkul Seedha Hai!" : "Laal teer ko upar ki taraf milayein";
   }
 };
 
-// 6. Animated Digital Tasbih
-function updateTasbihUI() {
-  document.getElementById("tasbihCount").innerText = tasbihCount;
-  document.getElementById("tasbihTarget").innerText = `Target: ${tasbihTarget}`;
-  const circle = document.getElementById("tasbihProgress");
-  if (circle) {
-    const progress = Math.min(tasbihCount / tasbihTarget, 1);
-    circle.style.strokeDashoffset = 565 - 565 * progress;
-  }
-}
-
-function tapTasbih() {
-  tasbihCount++;
-  localStorage.setItem("faizan_tasbih", tasbihCount);
-  updateTasbihUI();
-  if (window.AndroidBridge && window.AndroidBridge.vibrate) {
-    window.AndroidBridge.vibrate(tasbihCount === tasbihTarget ? 120 : 35);
-  }
-}
-
-function changeZikr() {
-  const sel = document.getElementById("zikrSelect");
-  tasbihTarget = parseInt(sel.value, 10) || 33;
-  resetTasbih();
-}
-
-function resetTasbih() {
-  tasbihCount = 0;
-  localStorage.setItem("faizan_tasbih", "0");
-  updateTasbihUI();
-}
-
-// 7. Interactive Deeni Modules
+// 6. MODULES HUB
 function openModule(type) {
   const modal = document.getElementById("moduleModal");
   const title = document.getElementById("modalTitle");
   const body = document.getElementById("modalBody");
+  modal.classList.add("open");
 
   if (type === "quran") {
-    title.innerText = "📖 Quran Pak (Short Surahs)";
+    title.innerText = "Quran Pak (30 Pare & 114 Surahs)";
     body.innerHTML = `
-      <div class="content-item">
-        <strong>Surah Al-Fatiha</strong><br>
-        <div style="font-size:20px;text-align:right;color:var(--gold-light);margin:8px 0;">
-          الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ
-        </div>
-        <small style="color:var(--muted);">Tarjuma: Sab khoobiyan Allah ke liye hain jo tamam jahanon ka Malik hai...</small>
+      <div class="tab-pills">
+        <button class="pill-btn active" id="qTabPara" onclick="showQuranMode('para')">30 Pare (Juz)</button>
+        <button class="pill-btn" id="qTabSurah" onclick="showQuranMode('surah')">114 Surahs</button>
       </div>
-      <div class="content-item">
-        <strong>Surah Al-Ikhlas</strong><br>
-        <div style="font-size:20px;text-align:right;color:var(--gold-light);margin:8px 0;">
-          قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ
-        </div>
-        <small style="color:var(--muted);">Tarjuma: Tum farmao wo Allah ek hai, Allah be-niyaz hai...</small>
-      </div>`;
+      <div id="quranContainer"></div>`;
+    showQuranMode("para");
   } else if (type === "qaida") {
-    title.innerText = "🔊 Madani Qaida (Tap-to-Speak)";
-    const letters = [
-      ["ا", "Alif"], ["ب", "Baa"], ["ت", "Taa"], ["ث", "Saa"],
-      ["ج", "Jeem"], ["ح", "Haa"], ["خ", "Khaa"], ["د", "Daal"],
-      ["ذ", "Zaal"], ["ر", "Raa"], ["ز", "Zaa"], ["س", "Seen"],
-      ["ش", "Sheen"], ["ص", "Saad"], ["ض", "Daad"], ["ط", "Taa"],
-      ["ظ", "Zaa"], ["ع", "Ain"], ["غ", "Ghain"], ["ف", "Faa"],
-      ["ق", "Qaaf"], ["ك", "Kaaf"], ["ل", "Laam"], ["م", "Meem"],
-      ["ن", "Noon"], ["و", "Waaw"], ["ه", "Haa"], ["ي", "Yaa"]
-    ];
-    body.innerHTML = `<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Kisi bhi harf par tap karein aur awaaz sunein:</p>
-      <div class="qaida-grid">` +
-      letters.map(l => `<div class="qaida-tile" onclick="speakWord('${l[1]}')">${l[0]}<small>${l[1]}</small></div>`).join("") +
-      `</div>`;
+    title.innerText = "Madani Qaida (22 Sabaq • Sawal-Jawab)";
+    renderQaida(body, 1);
   } else if (type === "naat") {
-    title.innerText = "🌙 Hindi Naat (Hadaeq-e-Bakhshish)";
+    title.innerText = "Hadaeq-e-Bakhshish & Naat";
+    body.innerHTML = `<input id="naatSearch" class="input-box" placeholder="Naat search karein..." oninput="filterNaats()"><div id="naatArea"></div>`;
+    drawNaats(NAAT_LIST);
+  } else if (type === "books") {
+    title.innerText = "Alahazrat & Ahle Sunnat Kitabein";
+    body.innerHTML = BOOKS_LIST.map(b => `
+      <div class="item-box">
+        <strong style="color:var(--gold-light);font-size:15px;">${b.title}</strong>
+        <div style="font-size:11px;color:var(--muted);margin:3px 0 6px;">Musannif: ${b.author}</div>
+        <p style="font-size:13px;">${b.desc}</p>
+        <a href="${b.url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">Mukammal Kitab Padhein</a>
+      </div>`).join("");
+  } else if (type === "wazaif") {
+    title.innerText = "125+ Wazaif, Duain & 99 Names";
+    const userWazaif = JSON.parse(localStorage.getItem("faizan_user_wazaif") || "[]");
     body.innerHTML = `
-      <div class="content-item">
-        <strong>मुस्तफ़ा जाने रहमत पे लाखों सलाम</strong><br><br>
-        मुस्तफ़ा जाने रहमत पे लाखों सलाम,<br>
-        शम्ए बज़्मे हिदायत पे लाखों सलाम।<br><br>
-        मेहरे चर्ख़े नुबुव्वत पे रौशन दुरूद,<br>
-        गुले बागे रिसालत पे लाखों सलाम।
+      <button class="btn" style="margin-bottom:12px;" onclick="addCustomWazifa()">+ Apna Naya Wazifa Save Karein</button>
+      <div class="tab-pills">
+        <button class="pill-btn active" onclick="showWazifaTab('all', this)">Sabhi Wazaif (125+)</button>
+        <button class="pill-btn" onclick="showWazifaTab('asma', this)">99 Asma-ul-Husna</button>
+        <button class="pill-btn" onclick="showWazifaTab('mine', this)">Mere Wazaif (${userWazaif.length})</button>
       </div>
-      <div class="content-item">
-        <strong>या नबी सलाम अलैका</strong><br><br>
-        या नबी सलाम अलैका,<br>
-        या रसूल सलाम अलैका,<br>
-        या हबीब सलाम अलैका,<br>
-        सलवातुल्लाह अलैका।
-      </div>`;
+      <div id="wazifaContent"></div>`;
+    showWazifaTab("all");
   } else if (type === "masail") {
-    title.innerText = "📚 Ahle Sunnat Masail & Waqiat";
+    title.innerText = "6 Kalime & Ahle Sunnat Masail";
     body.innerHTML = `
-      <div class="content-item">
-        <strong>1. Wazu ke 4 Farz:</strong><br>
-        1) Poora chehra dhona.<br>
-        2) Dono haath kohniyon samet dhona.<br>
-        3) Chauthai (1/4) sar ka masah karna.<br>
-        4) Dono paon takhno samet dhona.
-      </div>
-      <div class="content-item">
-        <strong>2. Ghusl ke 3 Farz:</strong><br>
-        1) Kulli karna (gale tak paani pahunchana).<br>
-        2) Naak mein narm haddi tak paani chadhana.<br>
-        3) Poore badan par is tarah paani bahana ki ek baal barabar jagah bhi sukhi na rahe.
-      </div>`;
+      <div class="item-box"><strong style="color:var(--gold-light);">1. Pehla Kalma (Tayyab)</strong><div class="arabic-txt">لَا إِلَٰهَ إِلَّا اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">2. Doosra Kalma (Shahadat)</strong><div class="arabic-txt">أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">3. Teesra Kalma (Tamjeed)</strong><div class="arabic-txt">سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">4. Chautha Kalma (Tauheed)</strong><div class="arabic-txt">لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">5. Paanchwa Kalma (Istighfar)</strong><div class="arabic-txt">أَسْتَغْفِرُ اللَّهَ رَبِّي مِنْ كُلِّ ذَنْبٍ أَذْنَبْتُهُ عَمَدًا أَوْ خَطَأً</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">6. Chhata Kalma (Radd-e-Kufr)</strong><div class="arabic-txt">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ أَنْ أُشْرِكَ بِكَ شَيْئًا وَأَنَا أَعْلَمُ بِهِ</div></div>
+      <div class="item-box"><strong style="color:var(--gold-light);">Wazu ke 4 Farz:</strong><br>1) Chehra dhona, 2) Kohniyon samet haath dhona, 3) Chauthai sar ka masah, 4) Takhno samet paon dhona.</div>
+      <div class="item-box"><strong style="color:var(--gold-light);">Ghusl ke 3 Farz:</strong><br>1) Kulli karna, 2) Naak mein paani chadhana, 3) Poore badan par paani bahana.</div>
+      <div class="item-box"><strong style="color:var(--gold-light);">Namaz ki 6 Sharten:</strong><br>1) Taharat, 2) Satr-e-Aurat, 3) Istaqbal-e-Qibla, 4) Waqt, 5) Niyyat, 6) Takbeer-e-Tahrima.</div>`;
   }
-
-  modal.classList.add("open");
 }
 
-function closeModule() {
-  document.getElementById("moduleModal").classList.remove("open");
+function closeModule() { document.getElementById("moduleModal").classList.remove("open"); }
+
+// 7. QURAN PAK (30 PARE + 114 SURAHS)
+function showQuranMode(mode) {
+  document.getElementById("qTabPara").classList.toggle("active", mode === "para");
+  document.getElementById("qTabSurah").classList.toggle("active", mode === "surah");
+  const cont = document.getElementById("quranContainer");
+
+  if (mode === "para") {
+    cont.innerHTML = PARA_NAMES.map((name, i) => `
+      <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="openPara(${i + 1}, '${name}')">
+        <strong style="color:var(--gold-light);">Para ${name}</strong>
+        <span style="font-size:12px;color:var(--muted);">Padhein →</span>
+      </div>`).join("");
+  } else {
+    cont.innerHTML = `<input id="surahSearch" class="input-box" placeholder="Surah search karein..." oninput="filterSurahs()"><div id="surahListArea"><p style="text-align:center;">Load ho raha hai...</p></div>`;
+    if (allSurahsCache.length > 0) drawSurahs(allSurahsCache);
+    else fetch("https://api.alquran.cloud/v1/surah").then(r => r.json()).then(res => { allSurahsCache = res.data || []; drawSurahs(allSurahsCache); }).catch(() => { document.getElementById("surahListArea").innerHTML = `<div class="item-box">Internet on karein.</div>`; });
+  }
+}
+
+function openPara(juzNum, title) {
+  const cont = document.getElementById("quranContainer");
+  cont.innerHTML = `<button class="btn btn-outline" style="margin-bottom:10px;" onclick="showQuranMode('para')">← Wapas 30 Pare par jayein</button><p style="text-align:center;color:var(--muted);">Para ${juzNum} load ho raha hai...</p>`;
+  fetch(`https://api.alquran.cloud/v1/juz/${juzNum}/quran-uthmani`)
+    .then(r => r.json())
+    .then(res => {
+      const ayahs = res.data.ayahs || [];
+      let html = `<button class="btn btn-outline" style="margin-bottom:10px;" onclick="showQuranMode('para')">← Wapas 30 Pare</button><div class="item-box"><strong style="color:var(--gold-light);">${title}</strong><div class="arabic-txt">`;
+      ayahs.forEach(a => { html += `${a.text} ۝ `; });
+      html += `</div></div>`;
+      cont.innerHTML = html;
+    })
+    .catch(() => { cont.innerHTML = `<button class="btn btn-outline" onclick="showQuranMode('para')">← Wapas</button><p style="color:#ff8080;margin-top:10px;">Internet connect karein Para load karne ke liye.</p>`; });
+}
+
+function drawSurahs(list) {
+  const area = document.getElementById("surahListArea");
+  if (!area) return;
+  area.innerHTML = list.map(s => `<div class="item-box" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="openSurah(${s.number}, '${s.englishName.replace(/'/g,"")}')"><div><strong>${s.number}. ${s.englishName}</strong><br><small style="color:var(--muted);">${s.numberOfAyahs} Ayats</small></div><div class="arabic-txt" style="margin:0;font-size:22px;">${s.name}</div></div>`).join("");
+}
+
+function filterSurahs() {
+  const q = (document.getElementById("surahSearch").value || "").toLowerCase();
+  drawSurahs(allSurahsCache.filter(s => s.englishName.toLowerCase().includes(q) || s.number.toString() === q));
+}
+
+function openSurah(num, name) {
+  const cont = document.getElementById("quranContainer");
+  cont.innerHTML = `<button class="btn btn-outline" style="margin-bottom:10px;" onclick="showQuranMode('surah')">← Wapas 114 Surahs</button><p style="text-align:center;">Load ho raha hai...</p>`;
+  const lang = localStorage.getItem("faizan_lang") || "hinglish";
+  const ed = lang === "ur" ? "ur.jalandhry" : (lang === "en" ? "en.asad" : "hi.hindi");
+  fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,${ed}`).then(r => r.json()).then(res => {
+    const ar = res.data[0].ayahs, tr = res.data[1].ayahs;
+    let html = `<button class="btn btn-outline" style="margin-bottom:10px;" onclick="showQuranMode('surah')">← Wapas 114 Surahs</button>`;
+    for (let i = 0; i < ar.length; i++) {
+      html += `<div class="item-box"><small style="color:var(--gold);">Ayat ${ar[i].numberInSurah}</small><div class="arabic-txt">${ar[i].text}</div><div style="font-size:13px;color:var(--muted);">${tr[i].text}</div></div>`;
+    }
+    cont.innerHTML = html;
+  }).catch(() => { cont.innerHTML = `<p style="color:#ff8080;">Internet connect karein.</p>`; });
+}
+
+// 8. 22 SABAQ MADANI QAIDA (CONNECTED TO qaida_wazaif.js)
+function renderQaida(body, sabaq) {
+  const db = window.QAIDA_22 || {};
+  const lesson = db[sabaq] || db[1];
+  if (!lesson) { body.innerHTML = "<p>qaida_wazaif.js load nahi hui.</p>"; return; }
+  let pills = `<div class="tab-pills">`;
+  for (let i = 1; i <= 22; i++) {
+    if (db[i]) pills += `<button class="pill-btn ${sabaq===i?'active':''}" onclick="renderQaida(document.getElementById('modalBody'),${i})">${db[i].name}</button>`;
+  }
+  pills += `</div>`;
+  const sqHtml = (lesson.sq || []).map(x => `<div style="margin-top:6px;"><strong>Sawal:</strong> ${x[0]}<br><span style="color:var(--gold-light);"><strong>Jawab:</strong> ${x[1]}</span></div>`).join("");
+  body.innerHTML = `${pills}
+    <div class="item-box" style="font-size:12px;"><strong style="color:var(--gold-light);">Qaida:</strong> ${lesson.rule}</div>
+    <div class="qaida-board">${lesson.items.map(l => `<div class="qaida-tile ${l[2]}" onclick="speakWord('${l[1]}')">${l[0]}<small>${l[1]}</small></div>`).join("")}</div>
+    <div class="item-box" style="margin-top:12px;font-size:13px;"><strong style="color:var(--gold-light);">Is Sabaq ke Sawal-Jawab:</strong>${sqHtml}</div>`;
 }
 
 function speakWord(word) {
-  if (window.AndroidBridge && window.AndroidBridge.vibrate) {
-    window.AndroidBridge.vibrate(25);
-  }
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    const msg = new SpeechSynthesisUtterance(word);
-    msg.lang = "en-IN";
-    msg.rate = 0.85;
-    window.speechSynthesis.speak(msg);
-  }
+  if (window.AndroidBridge && window.AndroidBridge.vibrate) window.AndroidBridge.vibrate(25);
+  if (window.AndroidBridge && window.AndroidBridge.speak) window.AndroidBridge.speak(word);
+  else if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(word); m.lang = "hi-IN"; window.speechSynthesis.speak(m); }
 }
 
-// 8. Deeni AI Assistant
-function quickAsk(q) {
-  document.getElementById("aiInput").value = q;
-  sendAI();
-}
-
-function sendAI() {
-  const input = document.getElementById("aiInput");
-  const text = input.value.trim();
-  if (!text) return;
-
-  const box = document.getElementById("chatBox");
-  box.innerHTML += `<div class="msg msg-user">${text}</div>`;
-  input.value = "";
-
-  const q = text.toLowerCase();
-  let reply = "JazakAllah! Is sawal ka mukammal jawab jald hi Online Madrasa update mein joda jayega. Abhi aap mujhse Wazu, Ghusl, Namaz, Roza, Zakat ya Durood ke baare mein pooch sakte hain.";
-
-  if (q.includes("wazu") || q.includes("wudu")) {
-    reply = "<strong>Wazu ke 4 Farz hain:</strong><br>1. Poora chehra dhona<br>2. Dono haath kohniyon samet dhona<br>3. Chauthai sar ka masah karna<br>4. Dono paon takhno samet dhona.";
-  } else if (q.includes("ghusl") || q.includes("nahana")) {
-    reply = "<strong>Ghusl ke 3 Farz hain:</strong><br>1. Kulli karna<br>2. Naak mein narm haddi tak paani chadhana<br>3. Poore jism par paani bahana ki ek baal barabar jagah bhi sukhi na rahe.";
-  } else if (q.includes("namaz") || q.includes("shart")) {
-    reply = "<strong>Namaz ki 6 Sharten hain:</strong><br>1. Taharat (Paaki)<br>2. Satr-e-Aurat<br>3. Istaqbal-e-Qibla<br>4. Waqt hona<br>5. Niyyat karna<br>6. Takbeer-e-Tahrima.";
-  } else if (q.includes("durood") || q.includes("darood")) {
-    reply = "<strong>Durood Sharif ki Fazilat:</strong><br>Huzoor ﷺ ne farmaya: Jo mujh par ek martaba Durood padhta hai, Allah Ta'ala us par 10 rehmatein nazil farmata hai, 10 gunah maaf karta hai aur 10 darje buland farmata hai.";
-  } else if (q.includes("roza")) {
-    reply = "<strong>Roza:</strong> Subah Sadiq se Suraj doobne tak Allah ki raza ke liye khane, peene aur jima se ruke rehna Roza kehlata hai. Sehri khana sunnat hai.";
-  } else if (q.includes("salam") || q.includes("hello") || q.includes("hi")) {
-    reply = "Wa Alaikum Assalam wa Rahmatullahi wa Barakatuh! Bataiye main aapki kya deeni madad kar sakta hoon?";
+// 9. 125+ SEARCHABLE WAZAIF (CONNECTED TO qaida_wazaif.js)
+function showWazifaTab(tab, btn) {
+  if (btn) { document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
+  const area = document.getElementById("wazifaContent");
+  const all = window.WAZAIF_DB || [];
+  const mine = JSON.parse(localStorage.getItem("faizan_user_wazaif") || "[]");
+  if (tab === "mine") {
+    area.innerHTML = mine.length === 0 ? `<div class="item-box">Abhi koi custom wazifa save nahi hai.</div>` : mine.map(w => `<div class="item-box"><strong style="color:var(--gold-light);">${w.title}</strong><p style="margin-top:6px;">${w.detail}</p></div>`).join("");
+    return;
   }
-
-  setTimeout(() => {
-    box.innerHTML += `<div class="msg msg-ai">${reply}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }, 350);
+  const list = tab === "asma" ? all.filter(w => w.cat === "99 Names") : all;
+  area.innerHTML = `<input id="wSearch" class="input-box" placeholder="Wazifa search karein (Rizq, Shifa, Qarz, Shadi, Durood)..." oninput="filterWazaifList()">
+    <div id="wListOut">${list.map(w => `<div class="item-box"><small style="color:var(--gold);">${w.cat}</small><br><strong style="color:var(--gold-light);">${w.title}</strong><div class="arabic-txt">${w.ar}</div><div style="font-size:13px;">${w.desc}</div></div>`).join("")}</div>`;
 }
 
-// 9. Custom Azan, Theme & Admin
-function pickCustomAzan() {
-  if (window.AndroidBridge && window.AndroidBridge.pickAudioFile) {
-    window.AndroidBridge.pickAudioFile();
-  }
+function filterWazaifList() {
+  const q = (document.getElementById("wSearch").value || "").toLowerCase();
+  const list = (window.WAZAIF_DB || []).filter(w => w.title.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q) || w.cat.toLowerCase().includes(q));
+  document.getElementById("wListOut").innerHTML = list.map(w => `<div class="item-box"><small style="color:var(--gold);">${w.cat}</small><br><strong style="color:var(--gold-light);">${w.title}</strong><div class="arabic-txt">${w.ar}</div><div style="font-size:13px;">${w.desc}</div></div>`).join("");
 }
 
-window.onCustomAudioPicked = function (uri) {
-  localStorage.setItem("faizan_custom_azan", uri);
-  document.getElementById("selectedAudioText").innerText = "✅ Custom Azan Audio Set Ho Gaya!";
+function addCustomWazifa() {
+  const title = prompt("Wazifa ka naam likhein:"); if (!title) return;
+  const detail = prompt("Wazifa ka tarika / dua likhein:") || "";
+  const list = JSON.parse(localStorage.getItem("faizan_user_wazaif") || "[]");
+  list.unshift({ title, detail }); localStorage.setItem("faizan_user_wazaif", JSON.stringify(list));
+  openModule("wazaif");
+}
+
+// 10. NAAT & BOOKS DATA
+const NAAT_LIST = [
+  { title: "Mustafa Jaan-e-Rehmat Pe Lakhon Salam", poet: "Imam Ahmad Raza Khan (Alahazrat)", text: "मुस्तफ़ा जाने रहमत पे लाखों सलाम,\nशम्ए बज़्मे हिदायत पे लाखों सलाम।\n\nमेहरे चर्ख़े नुबुव्वत पे रौशन दुरूद,\nगुले बागे रिसालत पे लाखों सलाम।\n\nमुझसे ख़िदमत के क़ुदसी कहें हाँ रज़ा,\nमुस्तफ़ा जाने रहमत पे लाखों सलाम।" },
+  { title: "Wah Kya Jood-o-Karam Hai Shah-e-Batha Tera", poet: "Imam Ahmad Raza Khan (Alahazrat)", text: "वाह क्या जूद-ओ-करम है शहे बतहा तेरा,\nनहीं सुनता ही नहीं माँगने वाला तेरा।\n\nमैं तो मालिक ही कहूँगा कि हो मालिक के हबीब,\nयानी महबूब-ओ-मुहिब में नहीं मेरा तेरा।" },
+  { title: "Chamak Tujhse Paate Hain Sab Paane Wale", poet: "Imam Ahmad Raza Khan (Alahazrat)", text: "चमक तुझसे पाते हैं सब पाने वाले,\nमेरा दिल भी चमका दे चमकाने वाले।\n\nतू ज़िंदा है वल्लाह तू ज़िंदा है वल्लाह,\nमेरे चश्मे आलम से छुप जाने वाले।" },
+  { title: "Sabse Aula O Aala Hamara Nabi", poet: "Imam Ahmad Raza Khan (Alahazrat)", text: "सबसे औला व आला हमारा नबी,\nसबसे बाला व वाला हमारा नबी।\n\nसारे अच्छों से अच्छा समझिए जिसे,\nहै उस अच्छे से अच्छा हमारा नबी।" },
+  { title: "Subh-e-Taiba Mein Hui Bat'ta Hai Bara Noor Ka", poet: "Imam Ahmad Raza Khan (Alahazrat)", text: "सुब्हे तैबा में हुई बटता है बाड़ा नूर का,\nसदक़ा लेने नूर का आया है तारा नूर का।" },
+  { title: "Ya Nabi Salam Alaika", poet: "Mashhoor Salam", text: "या नबी सलाम अलैका,\nया रसूल सलाम अलैका,\nया हबीब सलाम अलैका,\nसलवातुल्लाह अलैका।" }
+];
+
+const BOOKS_LIST = [
+  { title: "1. Kanzul Iman (Tarjuma Quran)", author: "Imam Ahmad Raza Khan (Alahazrat)", desc: "Ahle Sunnat ka sabse motabar Tarjuma-e-Quran.", url: "https://archive.org/search?query=Kanzul+Iman" },
+  { title: "2. Hadaeq-e-Bakhshish (Mukammal)", author: "Imam Ahmad Raza Khan (Alahazrat)", desc: "Alahazrat ke mukammal Naatiya kalaam ka majmua.", url: "https://archive.org/search?query=Hadaeq+e+Bakhshish" },
+  { title: "3. Bahar-e-Shariat (20 Hisse)", author: "Mufti Amjad Ali Azami", desc: "Hanafi Fiqh aur tamam masail ka mukammal encyclopedia.", url: "https://archive.org/search?query=Bahar+e+Shariat" },
+  { title: "4. Fatawa Razawiyya (30 Jildein)", author: "Imam Ahmad Raza Khan (Alahazrat)", desc: "Ahle Sunnat ke mukammal fatawa aur tehqeeqi rasail.", url: "https://archive.org/search?query=Fatawa+Razawiyya" },
+  { title: "5. Tamheed-e-Iman", author: "Imam Ahmad Raza Khan (Alahazrat)", desc: "Iman ki hifazat aur Ishq-e-Rasool ﷺ par mashhoor kitab.", url: "https://archive.org/search?query=Tamheed+e+Iman" },
+  { title: "6. Ahkam-e-Shariat", author: "Imam Ahmad Raza Khan (Alahazrat)", desc: "Zaroori deeni masail aur unke mukammal jawabat.", url: "https://archive.org/search?query=Ahkam+e+Shariat" },
+  { title: "7. Qanoon-e-Shariat", author: "Allama Shamsuddin Ahmad Razawi", desc: "Namaz, Roza, Hajj, Zakat aur Aqaid seekhne ki aasan kitab.", url: "https://archive.org/search?query=Qanoon+e+Shariat" }
+];
+
+function drawNaats(list) {
+  document.getElementById("naatArea").innerHTML = list.map((n, i) => `<div class="item-box"><strong style="color:var(--gold-light);">${i + 1}. ${n.title}</strong><div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${n.poet}</div><div style="white-space:pre-line;">${n.text}</div></div>`).join("");
+}
+function filterNaats() {
+  const q = (document.getElementById("naatSearch").value || "").toLowerCase();
+  drawNaats(NAAT_LIST.filter(n => n.title.toLowerCase().includes(q) || n.text.toLowerCase().includes(q)));
+}
+
+// 11. EXAM & RESULT CARD
+const EXAM_BANK = {
+  namaz: [{ q: "Wazu mein kul kitne Farz hain?", opts: ["3", "4", "5", "6"], ans: 1 }, { q: "Ghusl mein kul kitne Farz hain?", opts: ["2", "3", "4", "5"], ans: 1 }, { q: "Namaz ki kitni Sharten hain?", opts: ["4", "5", "6", "8"], ans: 2 }],
+  seerat: [{ q: "Huzoor ﷺ ki wiladat kis mahine mein hui?", opts: ["Ramzan", "Rabi-ul-Awwal", "Shaban", "Muharram"], ans: 1 }, { q: "Islam ke pehle Khalifa kaun hain?", opts: ["Hazrat Umar (RA)", "Hazrat Usman (RA)", "Hazrat Abu Bakr Siddiq (RA)", "Hazrat Ali (RA)"], ans: 2 }],
+  quran: [{ q: "Quran Pak mein kul kitni Surahs hain?", opts: ["100", "110", "114", "120"], ans: 2 }, { q: "Quran Pak mein kul kitne Pare hain?", opts: ["20", "25", "30", "40"], ans: 2 }]
 };
 
-function setTheme(theme) {
-  document.body.className = theme === "royal" ? "" : "theme-" + theme;
-  localStorage.setItem("faizan_theme", theme);
+function startExam() {
+  const name = document.getElementById("studentName").value.trim() || "Talib-e-Ilm";
+  const subj = document.getElementById("examSubject").value;
+  let pool = subj === "all" ? [...EXAM_BANK.namaz, ...EXAM_BANK.seerat, ...EXAM_BANK.quran] : [...EXAM_BANK[subj]];
+  currentExam = { name, subject: document.getElementById("examSubject").selectedOptions[0].text, list: pool, index: 0, score: 0, timeLeft: 300 };
+  document.getElementById("examSetupCard").style.display = "none";
+  document.getElementById("examResultBox").style.display = "none";
+  document.getElementById("examLiveCard").style.display = "block";
+  clearInterval(examTimerInterval);
+  examTimerInterval = setInterval(() => {
+    currentExam.timeLeft--;
+    document.getElementById("examTimer").innerText = `${String(Math.floor(currentExam.timeLeft/60)).padStart(2,"0")}:${String(currentExam.timeLeft%60).padStart(2,"0")}`;
+    if (currentExam.timeLeft <= 0) finishExam();
+  }, 1000);
+  renderQuestion();
+}
+function renderQuestion() {
+  const qObj = currentExam.list[currentExam.index];
+  document.getElementById("examProgress").innerText = `Sawal ${currentExam.index + 1} / ${currentExam.list.length}`;
+  document.getElementById("examQuestion").innerText = qObj.q;
+  document.getElementById("examOptions").innerHTML = qObj.opts.map((o, i) => `<button class="exam-option" onclick="selectAnswer(${i}, this)">${o}</button>`).join("");
+}
+function selectAnswer(idx, btn) {
+  const qObj = currentExam.list[currentExam.index], all = document.querySelectorAll(".exam-option");
+  all.forEach(b => b.disabled = true);
+  if (idx === qObj.ans) { btn.classList.add("correct"); currentExam.score++; } else { btn.classList.add("wrong"); all[qObj.ans].classList.add("correct"); }
+  setTimeout(() => { currentExam.index++; if (currentExam.index < currentExam.list.length) renderQuestion(); else finishExam(); }, 700);
+}
+function finishExam() {
+  clearInterval(examTimerInterval);
+  document.getElementById("examLiveCard").style.display = "none";
+  const total = currentExam.list.length, pct = Math.round((currentExam.score / total) * 100);
+  const grade = pct >= 85 ? "MUMTAZ (A+)" : (pct >= 65 ? "JAYYID (A)" : (pct >= 40 ? "PASS (B)" : "MEHNAT ZAROORI HAI"));
+  const dateStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const hist = JSON.parse(localStorage.getItem("faizan_results") || "[]");
+  hist.unshift({ name: currentExam.name, score: `${currentExam.score}/${total}`, pct, grade, date: dateStr });
+  localStorage.setItem("faizan_results", JSON.stringify(hist.slice(0, 20)));
+  const box = document.getElementById("examResultBox"); box.style.display = "block";
+  box.innerHTML = `<div class="result-card"><div style="font-size:11px;color:var(--gold-light);">FAIZAN-E-AHLE SUNNAT ONLINE MADRASA</div><h2 style="color:#fff;margin:6px 0;">OFFICIAL RESULT CARD</h2><div class="result-badge">${grade}</div><div style="text-align:left;margin:14px 0;font-size:13px;line-height:1.9;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0;"><div><strong>Student:</strong> ${currentExam.name}</div><div><strong>Subject:</strong> ${currentExam.subject}</div><div><strong>Score:</strong> ${currentExam.score}/${total} (${pct}%)</div><div><strong>Date:</strong> ${dateStr}</div></div><div style="font-size:11px;color:var(--gold-light);">Verified By: Mohammad Madni Qadri (Jodhpur)</div><button class="btn" style="margin-top:12px;" onclick="document.getElementById('examResultBox').style.display='none';document.getElementById('examSetupCard').style.display='block';">Naya Imtehaan Dein</button></div>`;
+}
+
+// 12. AI & SETTINGS
+function quickAsk(q) { document.getElementById("aiInput").value = q; sendAI(); }
+function sendAI() {
+  const input = document.getElementById("aiInput"), text = input.value.trim(); if (!text) return;
+  const box = document.getElementById("chatBox"); box.innerHTML += `<div class="msg msg-user">${text}</div>`; input.value = "";
+  const q = text.toLowerCase();
+  let reply = "JazakAllah! Aap Home par 30 Pare Quran Pak, 22 Sabaq Madani Qaida, Alahazrat ki Kitabein, Hadaeq-e-Bakhshish aur 125+ Wazaif dekh sakte hain.";
+  if (q.includes("wazu")) reply = "<strong>Wazu ke 4 Farz:</strong> 1. Chehra dhona, 2. Kohniyon samet haath dhona, 3. Chauthai sar ka masah, 4. Takhno samet paon dhona.";
+  else if (q.includes("ghusl")) reply = "<strong>Ghusl ke 3 Farz:</strong> 1. Kulli karna, 2. Naak mein paani chadhana, 3. Poore badan par paani bahana.";
+  else if (q.includes("namaz")) reply = "<strong>Namaz ki 6 Sharten:</strong> Taharat, Satr-e-Aurat, Istaqbal-e-Qibla, Waqt, Niyyat, Takbeer-e-Tahrima.";
+  else if (q.includes("rizq") || q.includes("wazifa")) reply = "<strong>Rizq ka Wazifa:</strong> Fajr ke baad 313 baar 'Ya Razzaqu' (11-11 baar Durood Sharif ke saath) padhein.";
+  else if (q.includes("durood")) reply = "<strong>Durood Sharif:</strong> Ek baar Durood padhne par Allah 10 rehmatein nazil farmata hai.";
+  setTimeout(() => { box.innerHTML += `<div class="msg msg-ai">${reply}</div>`; box.scrollTop = box.scrollHeight; }, 220);
+}
+
+function openSettingsModal() {
+  document.getElementById("modalTitle").innerText = "Settings, Themes & Admin";
+  document.getElementById("modalBody").innerHTML = `
+    <div class="item-box"><strong style="color:var(--gold-light);">App Theme</strong><div class="grid-3" style="margin-top:8px;"><button class="btn" onclick="setTheme('royal')">Royal</button><button class="btn btn-outline" onclick="setTheme('dark')">Dark</button><button class="btn btn-outline" onclick="setTheme('light')">Light</button></div></div>
+    <div class="item-box"><strong style="color:var(--gold-light);">Admin Panel</strong><button class="btn btn-outline" onclick="openAdminPanel()">Open Admin Panel (PIN)</button></div>
+    <div class="item-box"><strong style="color:var(--gold-light);">Developer</strong><p style="font-size:13px;margin-top:6px;">Developed By: <strong>Mohammad Madni Qadri</strong><br>Jodhpur, Rajasthan • Dua ki Darkhwast</p></div>`;
+  document.getElementById("moduleModal").classList.add("open");
 }
 
 function openAdminPanel() {
-  const pin = prompt("Admin PIN darj karein (Mohammad Madni Qadri):");
-  if (pin === "3130") {
-    alert("Welcome Admin Mohammad Madni Qadri!\nVersion 2.0 Active.");
-  } else if (pin !== null) {
-    alert("Galat PIN!");
-  }
+  const pin = prompt("Admin PIN darj karein:"); if (pin !== "3130") { if (pin !== null) alert("Galat PIN!"); return; }
+  const res = JSON.parse(localStorage.getItem("faizan_results") || "[]");
+  document.getElementById("modalTitle").innerText = "Admin — Mohammad Madni Qadri";
+  document.getElementById("modalBody").innerHTML = `<div class="item-box"><strong>Total Exam Records: ${res.length}</strong><br><small>Total Lifetime Tasbih: ${lifetimeTasbih}</small></div>` +
+    res.map(r => `<div class="item-box"><strong>${r.name}</strong> — ${r.score} (${r.pct}%) • ${r.grade}</div>`).join("");
 }
 
-// Startup
+function setTheme(t) { document.body.className = t === "royal" ? "" : "theme-" + t; localStorage.setItem("faizan_theme", t); }
+function pickCustomAzan() { if (window.AndroidBridge && window.AndroidBridge.pickAudioFile) window.AndroidBridge.pickAudioFile(); }
+window.onCustomAudioPicked = function (uri) { localStorage.setItem("faizan_custom_azan", uri); document.getElementById("selectedAudioText").innerText = "Custom Azan Audio Set Ho Gaya!"; };
+
+// STARTUP
 window.onload = function () {
-  const savedTheme = localStorage.getItem("faizan_theme");
-  if (savedTheme) setTheme(savedTheme);
-
-  const savedLang = localStorage.getItem("faizan_lang") || "hinglish";
-  document.getElementById("langSelect").value = savedLang;
-  changeLanguage(savedLang);
-
+  const t = localStorage.getItem("faizan_theme"); if (t) setTheme(t);
+  const l = localStorage.getItem("faizan_lang") || "hinglish";
+  document.getElementById("langSelect").value = l; changeLanguage(l);
+  document.getElementById("todayDate").innerText = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+  initTasbihList();
   updateTasbihUI();
-  initTrialAndDate();
   loadNamazTimings();
 };
